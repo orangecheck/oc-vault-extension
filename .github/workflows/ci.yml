@@ -19,8 +19,20 @@ concurrency:
 
 jobs:
     quality:
+        # pull-requests and statuses are the release-age step's; this block replaces the workflow's.
+        permissions:
+            contents: read
+            pull-requests: read
+            statuses: write
         runs-on: ubuntu-latest
         steps:
+            # Release age (oc-packages RENOVATE.md): a Renovate PR waits here, before any install.
+            - name: Third-party versions at least a day old
+              if: >-
+                  github.event_name == 'pull_request' && startsWith(github.head_ref, 'renovate/') &&
+                  github.event.pull_request.head.repo.full_name == github.repository
+              uses: orangecheck/oc-packages/.github/actions/release-age@main
+
             - uses: actions/checkout@v4
               with:
                   fetch-depth: 0
